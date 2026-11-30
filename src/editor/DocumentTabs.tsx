@@ -8,6 +8,8 @@ export function DocumentTabs({
   editor,
   tabs,
   activeId,
+  expandedId,
+  onToggleExpanded,
   onSelect,
   onAdd,
   onRename,
@@ -17,6 +19,8 @@ export function DocumentTabs({
   editor: Editor;
   tabs: DocumentTab[];
   activeId: string;
+  expandedId: string | null;
+  onToggleExpanded: (id: string | null) => void;
   onSelect: (id: string) => void;
   onAdd: (parentId: string | null) => void;
   onRename: (id: string, title: string) => void;
@@ -25,7 +29,6 @@ export function DocumentTabs({
 }) {
   const [rename, setRename] = useState<DocumentTab | null>(null);
   const [title, setTitle] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [inlineRenameId, setInlineRenameId] = useState<string | null>(null);
   const [inlineTitle, setInlineTitle] = useState('');
 
@@ -104,7 +107,7 @@ export function DocumentTabs({
                       aria-label={`${expanded ? 'Replier' : 'Déplier'} les titres de l’onglet ${tab.title}`}
                       aria-expanded={expanded}
                       onClick={() => {
-                        setExpandedId(expanded ? null : tab.id);
+                        onToggleExpanded(expanded ? null : tab.id);
                         if (!active) onSelect(tab.id);
                       }}
                     >
@@ -117,7 +120,7 @@ export function DocumentTabs({
                       title="Double-cliquer pour renommer"
                       onClick={() => {
                         if (!active) {
-                          setExpandedId(null);
+                          onToggleExpanded(null);
                           onSelect(tab.id);
                         }
                       }}
