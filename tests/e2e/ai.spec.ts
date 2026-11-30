@@ -333,7 +333,7 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   expect(
     priorityBounds && priorityBounds.x >= 0 && priorityBounds.x + priorityBounds.width <= 390,
   ).toBe(true);
-  await guest.getByLabel('Priorité du passage 1', { exact: true }).selectOption('high');
+  await guest.getByRole('button', { name: 'Priorité haute du passage 1' }).click();
   await guest.getByRole('button', { name: 'Recommencer la révision' }).click();
   await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await guest.reload();
@@ -342,7 +342,7 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   await expect(
     guest.getByRole('button', { name: 'Évaluer difficile le passage 1' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(guest.getByLabel('Priorité du passage 1', { exact: true })).toHaveValue('high');
+  await expect(guest.getByRole('button', { name: 'Priorité haute du passage 1' })).toHaveAttribute('aria-pressed', 'true');
   await filterReview(guest, 'difficulty', ['easy']);
   await expect(guest.locator('.review-revealed')).toHaveCount(0);
   await expect(guest.getByRole('document', { name: 'Document de révision' })).toContainText(
