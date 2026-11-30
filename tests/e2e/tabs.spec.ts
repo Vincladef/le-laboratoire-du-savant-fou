@@ -76,6 +76,13 @@ test('Bristol : onglets, sous-onglets, renommage, duplication, retour mobile, ex
   await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Onglet 2', exact: true }).click();
   await expect(editor).toContainText('Deuxième contenu indépendant.');
+  await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toHaveCount(0);
+  // Opening a different tab from its chevron must survive the editor remount.
+  await page.getByRole('button', { name: 'Déplier les titres de l’onglet Onglet 1' }).click();
+  await expect(editor.locator('strong')).toHaveText('Premier contenu à conserver.');
+  await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toBeVisible();
+  await page.getByRole('button', { name: 'Onglet 2', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Onglet 2', exact: true }).dblclick();
   const inlineRename = page.getByRole('textbox', { name: 'Renommer l’onglet Onglet 2' });
   await inlineRename.fill('Observations');
