@@ -204,7 +204,7 @@ export function MemoryTools({
             if (!node.isInline) return;
             const mark = node.marks.find((m) => m.type.name === 'memoryAnchor');
             const id = mark?.attrs.id as string | undefined;
-            if (id) ends.set(id, { to: pos + node.nodeSize, hasHint: Boolean(mark.attrs.hint) });
+            if (id) ends.set(id, { to: pos + node.nodeSize, hasHint: Boolean(mark?.attrs.hint) });
           });
           return DecorationSet.create(
             state.doc,
