@@ -9,6 +9,7 @@ import {
 import { groupTone } from './group-palette';
 
 const grades: Difficulty[] = ['hard', 'medium', 'easy'];
+const priorities: Priority[] = ['high', 'medium', 'low'];
 const gradeKeys: Record<string, string> = { hard: '1', medium: '2', easy: '3' };
 
 /** Only the active question exposes its evaluation controls; the rich text is
@@ -61,50 +62,60 @@ export function ReviewInspector({
           <X size={16} aria-hidden />
         </button>
       </div>
-      <div
-        className="review-inspector-grade"
-        role="group"
-        aria-label={'Difficulté du passage ' + number}
-      >
-        {grades.map((grade) => (
-          <button
-            key={grade}
-            type="button"
-            data-grade={grade}
-            className={'review-grade' + (passage.difficulty === grade ? ' is-current' : '')}
-            aria-label={
-              'Évaluer ' + difficultyLabels[grade].toLowerCase() + ' le passage ' + number
-            }
-            aria-pressed={passage.difficulty === grade}
-            disabled={busy}
-            onClick={() => {
-              if (grade !== passage.difficulty) onDifficulty(grade);
-            }}
-          >
-            <span>{difficultyLabels[grade]}</span>
-            <kbd aria-hidden="true">{gradeKeys[grade]}</kbd>
-          </button>
-        ))}
+      <div className="review-inspector-field">
+        <span className="review-inspector-field-label">Difficulté</span>
+        <div
+          className="review-inspector-grade review-inspector-choices"
+          role="group"
+          aria-label={'Difficulté du passage ' + number}
+        >
+          {grades.map((grade) => (
+            <button
+              key={grade}
+              type="button"
+              data-grade={grade}
+              className={'review-grade' + (passage.difficulty === grade ? ' is-current' : '')}
+              aria-label={
+                'Évaluer ' + difficultyLabels[grade].toLowerCase() + ' le passage ' + number
+              }
+              aria-pressed={passage.difficulty === grade}
+              disabled={busy}
+              onClick={() => {
+                if (grade !== passage.difficulty) onDifficulty(grade);
+              }}
+            >
+              <span>{difficultyLabels[grade]}</span>
+              <kbd aria-hidden="true">{gradeKeys[grade]}</kbd>
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="review-inspector-bottom">
-        <label className="review-inspector-priority">
-          <span>Priorité</span>
-          <select
-            aria-label={'Priorité du passage ' + number}
-            disabled={busy}
-            value={passage.priority}
-            onChange={(event) => {
-              const priority = event.target.value as Priority;
-              if (priority !== passage.priority) onPriority(priority);
-            }}
-          >
-            {(Object.entries(priorityLabels) as [Priority, string][]).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="review-inspector-field">
+        <span className="review-inspector-field-label">Priorité</span>
+        <div
+          className="review-inspector-priorities review-inspector-choices"
+          role="group"
+          aria-label={'Priorité du passage ' + number}
+        >
+          {priorities.map((priority) => (
+            <button
+              key={priority}
+              type="button"
+              data-priority={priority}
+              className={'review-grade' + (passage.priority === priority ? ' is-current' : '')}
+              aria-label={
+                'Priorité ' + priorityLabels[priority].toLowerCase() + ' du passage ' + number
+              }
+              aria-pressed={passage.priority === priority}
+              disabled={busy}
+              onClick={() => {
+                if (priority !== passage.priority) onPriority(priority);
+              }}
+            >
+              <span>{priorityLabels[priority]}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </aside>
   );
