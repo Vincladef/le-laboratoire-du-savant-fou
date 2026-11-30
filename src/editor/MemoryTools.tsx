@@ -59,7 +59,7 @@ export function MemoryTools({
     [difficulty, setDifficulty] = useState<Difficulty>('unrated');
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const popover = useRef<HTMLDivElement>(null);
-  const lastCreatedId = useRef<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string | null>(null);
   const pointerSelection = useRef<{ from: number; to: number } | null>(null);
   function preserveLinkSelection(event: React.PointerEvent<HTMLButtonElement>) {
     const { from, to, empty } = editor.state.selection;
@@ -80,6 +80,7 @@ export function MemoryTools({
       anchors: extractAnchors(editor.getJSON() as RichNode),
     }),
   });
+  const reference = live.anchors.find((a) => a.id === referenceId);
   const [floatPosition, setFloatPosition] = useState<{ top: number; left: number } | undefined>();
   useEffect(() => {
     const place = () => {
@@ -124,13 +125,14 @@ export function MemoryTools({
     setHint(a.hint ?? p?.hint ?? '');
     setPriority(a.priority ?? p?.priority ?? 'medium');
     setDifficulty(p?.difficulty ?? a.initialDifficulty ?? 'unrated');
+    setReferenceId(id);
     setActive(id);
   }
   function create() {
     setError('');
     try {
       const to = editor.state.selection.to;
-      lastCreatedId.current = createPassage(editor, '', 'medium', 'unrated');
+      setReferenceId(createPassage(editor, '', 'medium', 'unrated'));
       editor.chain().focus().setTextSelection(to).unsetMark('memoryAnchor').run();
       setActive(null);
     } catch (e) {
@@ -165,25 +167,13 @@ export function MemoryTools({
       });
       const targetId = wholeMarkedSelection ? selectedId : null;
       const anchors = extractAnchors(editor.getJSON() as RichNode);
-      const last = lastCreatedId.current;
-      let base = last && anchors.some((a) => a.id === last) && last !== targetId ? last : null;
-      if (!base) {
-        if (targetId) {
-          const index = anchors.findIndex((a) => a.id === targetId);
-          base =
-            [...anchors.slice(0, index)].reverse().find((a) => a.id !== targetId)?.id ||
-            anchors.find((a) => a.id !== targetId)?.id ||
-            null;
-        } else {
-          base = anchors.at(-1)?.id || null;
-        }
-      }
+      const base = referenceId && anchors.some((a) => a.id === referenceId)
+        ? referenceId
+        : null;
       if (!base)
-        throw new Error(
-          targetId
-            ? 'Il faut au moins deux trous pour les associer.'
-            : 'Créez d’abord un premier trou, puis sélectionnez le texte à lui lier.',
-        );
+        throw new Error('Choisissez d’abord un trou de référence avant de lier une autre réponse.');
+      if (base === targetId)
+        throw new Error('Sélectionnez un autre trou, ou du texte neuf, à associer à cette référence.');
       if (targetId) {
         linkPassages(editor, base, targetId);
       } else {
@@ -191,7 +181,7 @@ export function MemoryTools({
         createLinkedPassage(editor, base);
         editor.chain().focus().setTextSelection(end).unsetMark('memoryAnchor').run();
       }
-      lastCreatedId.current = base;
+      setReferenceId(base);
       setActive(null);
     } catch (e) {
       setError((e as Error).message);
@@ -422,17 +412,35 @@ export function MemoryTools({
               <span>Texte à trous</span>
             </button>
             {live.anchors.length > 0 && (
-              <button
-                className="button subtle"
-                aria-label="Lier la sélection au dernier trou"
-                title={'Lier au dernier trou (' + shortcutLabel(shortcuts.link) + ')'}
-                onMouseDown={(e) => e.preventDefault()}
-                onPointerDown={preserveLinkSelection}
-                disabled={live.empty}
-                onClick={createLinked}
-              >
-                <Link2 size={15} /> Lier
-              </button>
+              <>
+                <label className="memory-reference">
+                  <span>Référence</span>
+                  <select
+                    aria-label="Trou de référence"
+                    title="Le trou choisi sera associé à la prochaine sélection"
+                    value={reference?.id || ''}
+                    onChange={(event) => setReferenceId(event.target.value || null)}
+                  >
+                    <option value="">Choisir un trou…</option>
+                    {live.anchors.map((a, index) => (
+                      <option key={a.id} value={a.id}>
+                        {index + 1} : {a.quote.slice(0, 60)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className="button subtle"
+                  aria-label="Lier la sélection au trou de référence"
+                  title={'Lier au trou de référence (' + shortcutLabel(shortcuts.link) + ')'}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onPointerDown={preserveLinkSelection}
+                  disabled={live.empty || !reference}
+                  onClick={createLinked}
+                >
+                  <Link2 size={15} /> Lier
+                </button>
+              </>
             )}
             <button
               className="button subtle ai-trigger"
@@ -489,10 +497,10 @@ export function MemoryTools({
           <button
             onMouseDown={(e) => e.preventDefault()}
             onPointerDown={preserveLinkSelection}
-            disabled={!live.anchors.length}
+            disabled={!reference}
             onClick={createLinked}
           >
-            Lier au dernier trou
+            Lier au trou de référence
           </button>
           <button onMouseDown={(e) => e.preventDefault()} onClick={onAI}>
             <Sparkles size={15} />
