@@ -63,6 +63,33 @@ export function ReviewInspector({
         </button>
       </div>
       <div className="review-inspector-field">
+        <span className="review-inspector-field-label">Priorité</span>
+        <div
+          className="review-inspector-priorities review-inspector-choices"
+          role="group"
+          aria-label={'Priorité du passage ' + number}
+        >
+          {priorities.map((priority) => (
+            <button
+              key={priority}
+              type="button"
+              data-priority={priority}
+              className={'review-grade' + (passage.priority === priority ? ' is-current' : '')}
+              aria-label={
+                'Priorité ' + priorityLabels[priority].toLowerCase() + ' du passage ' + number
+              }
+              aria-pressed={passage.priority === priority}
+              disabled={busy}
+              onClick={() => {
+                if (priority !== passage.priority) onPriority(priority);
+              }}
+            >
+              <span>{priorityLabels[priority]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="review-inspector-field">
         <span className="review-inspector-field-label">Difficulté</span>
         <div
           className="review-inspector-grade review-inspector-choices"
@@ -86,33 +113,6 @@ export function ReviewInspector({
             >
               <span>{difficultyLabels[grade]}</span>
               <kbd aria-hidden="true">{gradeKeys[grade]}</kbd>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="review-inspector-field">
-        <span className="review-inspector-field-label">Priorité</span>
-        <div
-          className="review-inspector-priorities review-inspector-choices"
-          role="group"
-          aria-label={'Priorité du passage ' + number}
-        >
-          {priorities.map((priority) => (
-            <button
-              key={priority}
-              type="button"
-              data-priority={priority}
-              className={'review-grade' + (passage.priority === priority ? ' is-current' : '')}
-              aria-label={
-                'Priorité ' + priorityLabels[priority].toLowerCase() + ' du passage ' + number
-              }
-              aria-pressed={passage.priority === priority}
-              disabled={busy}
-              onClick={() => {
-                if (priority !== passage.priority) onPriority(priority);
-              }}
-            >
-              <span>{priorityLabels[priority]}</span>
             </button>
           ))}
         </div>
