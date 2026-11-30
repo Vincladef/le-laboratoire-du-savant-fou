@@ -184,7 +184,7 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   await page.getByRole('button', { name: 'Révéler le passage 1', exact: true }).click();
   await expect(page.getByRole('complementary', { name: 'Évaluation du passage 1' })).toBeVisible();
   const inspector = page.getByRole('complementary', { name: 'Évaluation du passage 1' });
-  await expect(inspector.getByText(/Question \\d+ sur \\d+/)).toHaveCount(0);
+  await expect(inspector.getByText(/Question \d+ sur \d+/)).toHaveCount(0);
   await expect(inspector.getByRole('button', { name: 'Question précédente' })).toHaveCount(0);
   await expect(inspector.getByRole('button', { name: 'Question suivante' })).toHaveCount(0);
   // The document is a reading surface, with no per-hole dropdowns.
