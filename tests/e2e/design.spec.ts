@@ -129,12 +129,9 @@ test('page agrandie, plan persistant utilisable sur mobile, clavier et interface
   await accessible(page);
   await page.screenshot({ path: info.outputPath('carnet-desktop.png'), fullPage: true });
   await expect(page.getByRole('complementary', { name: 'Plan du document' })).toBeVisible();
-  await expect(
-    page
-      .locator('.document-tab-item')
-      .filter({ has: page.locator('.tab-title-row.active') })
-      .getByRole('navigation', { name: 'Titres de l’onglet actif' }),
-  ).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Déplier les titres de l’onglet Onglet 1' }).click();
+  await expect(page.getByRole('navigation', { name: 'Titres de l’onglet actif' })).toBeVisible();
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('button', { name: 'Masquer le plan' })).toHaveCount(0);
