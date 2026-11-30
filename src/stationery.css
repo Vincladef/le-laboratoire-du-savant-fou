@@ -2427,8 +2427,8 @@ html:has(.editor-shell) {
   }
   .share-panel {
     right: 12px;
-    top: 100%;
-    margin-top: 8px;
+    top: 80px;
+    margin-top: 0;
     padding: 16px;
   }
 }
