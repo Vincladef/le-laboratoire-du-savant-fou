@@ -1119,17 +1119,39 @@ html:has(.editor-shell) {
   border-color: #dfca80;
   box-shadow: 0 2px 5px #9b81451a;
 }
+.tab-expand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  min-height: 34px;
+  padding: 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #536978;
+  cursor: pointer;
+}
+.tab-expand:hover {
+  background: #f5e6ae;
+}
+.tab-expand:focus-visible {
+  outline: 2px solid #557a98;
+  outline-offset: -2px;
+}
 .tab-select {
   display: flex;
   align-items: center;
   gap: 7px;
   min-width: 0;
   flex: 1;
-  padding: 9px 6px;
+  padding: 9px 4px 9px 2px;
   border: 0;
   background: none;
   text-align: left;
   font-size: 12px;
+  cursor: pointer;
 }
 .tab-select svg {
   flex: none;
