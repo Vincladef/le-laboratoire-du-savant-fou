@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
-import { Plus, MoreHorizontal, FileText } from 'lucide-react';
+import { Plus, MoreHorizontal, FileText, ChevronDown, ChevronRight } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { tabDepth, type DocumentTab } from '../shared/tabs';
 
@@ -23,8 +23,21 @@ export function DocumentTabs({
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
-  const [rename, setRename] = useState<DocumentTab | null>(null),
-    [title, setTitle] = useState('');
+  const [rename, setRename] = useState<DocumentTab | null>(null);
+  const [title, setTitle] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(activeId);
+  const [inlineRenameId, setInlineRenameId] = useState<string | null>(null);
+  const [inlineTitle, setInlineTitle] = useState('');
+
+  // Switching documents opens the selected tab; clicking it again folds its headings.
+  useEffect(() => setExpandedId(activeId), [activeId]);
+
+  function finishInlineRename(tab: DocumentTab) {
+    const value = inlineTitle.trim();
+    if (value && value !== tab.title) onRename(tab.id, value);
+    setInlineRenameId(null);
+  }
+
   const orderedTabs: DocumentTab[] = [];
   const visit = (parentId: string | null) => {
     for (const tab of tabs.filter((t) => t.parentId === parentId)) {
@@ -33,6 +46,7 @@ export function DocumentTabs({
     }
   };
   visit(null);
+
   const headings = useEditorState({
     editor,
     selector: ({ editor }) => {
@@ -44,6 +58,7 @@ export function DocumentTabs({
       return rows;
     },
   });
+
   return (
     <aside className="document-outline" id="document-outline" aria-label="Plan du document">
       <div className="outline-heading">
@@ -53,84 +68,124 @@ export function DocumentTabs({
         </button>
       </div>
       <div className="document-tabs-list" role="navigation" aria-label="Onglets du document">
-        {orderedTabs.map((tab) => (
-          <div
-            key={tab.id}
-            className="document-tab-item"
-            style={{ '--tab-depth': tabDepth(tabs, tab.id) } as React.CSSProperties}
-          >
-            <div className={`tab-title-row ${tab.id === activeId ? 'active' : ''}`}>
-              <button
-                className="tab-select"
-                aria-current={tab.id === activeId ? 'page' : undefined}
-                onClick={() => onSelect(tab.id)}
-              >
-                <FileText size={14} />
-                <span>{tab.title}</span>
-              </button>
-              <details className="menu">
-                <summary aria-label={`Options de l’onglet ${tab.title}`}>
-                  <MoreHorizontal size={16} />
-                </summary>
-                <div className="menu-popover">
+        {orderedTabs.map((tab) => {
+          const active = tab.id === activeId;
+          const expanded = active && expandedId === tab.id;
+          return (
+            <div
+              key={tab.id}
+              className="document-tab-item"
+              style={{ '--tab-depth': tabDepth(tabs, tab.id) } as React.CSSProperties}
+            >
+              <div className={`tab-title-row ${active ? 'active' : ''}`}>
+                {inlineRenameId === tab.id ? (
+                  <input
+                    autoFocus
+                    className="tab-inline-rename"
+                    aria-label={`Renommer l’onglet ${tab.title}`}
+                    maxLength={100}
+                    value={inlineTitle}
+                    onChange={(event) => setInlineTitle(event.target.value)}
+                    onFocus={(event) => event.target.select()}
+                    onBlur={() => finishInlineRename(tab)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                      }
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        setInlineRenameId(null);
+                      }
+                    }}
+                  />
+                ) : (
                   <button
+                    className="tab-select"
+                    aria-current={active ? 'page' : undefined}
+                    aria-expanded={active ? expanded : undefined}
+                    title="Double-cliquer pour renommer"
                     onClick={() => {
-                      setRename(tab);
-                      setTitle(tab.title);
+                      if (active) setExpandedId(expanded ? null : tab.id);
+                      else {
+                        setExpandedId(tab.id);
+                        onSelect(tab.id);
+                      }
+                    }}
+                    onDoubleClick={() => {
+                      setInlineTitle(tab.title);
+                      setInlineRenameId(tab.id);
                     }}
                   >
-                    Renommer
+                    {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    <FileText size={14} />
+                    <span>{tab.title}</span>
                   </button>
-                  <button disabled={tabDepth(tabs, tab.id) >= 2} onClick={() => onAdd(tab.id)}>
-                    Ajouter un sous-onglet
-                  </button>
-                  <button onClick={() => onDuplicate(tab.id)}>Dupliquer</button>
-                  <button
-                    className="danger-text"
-                    disabled={tabs.length === 1}
-                    onClick={() => onDelete(tab.id)}
-                  >
-                    Supprimer l’onglet
-                  </button>
-                </div>
-              </details>
-            </div>
-            {tab.id === activeId && (
-              <nav className="tab-headings" aria-label="Titres de l’onglet actif">
-                {headings.length ? (
-                  headings.map((h) => (
-                    <button
-                      key={h.pos}
-                      style={{ paddingLeft: 8 + (h.level - 1) * 10 }}
-                      onClick={() =>
-                        editor
-                          .chain()
-                          .focus()
-                          .setTextSelection(h.pos + 1)
-                          .scrollIntoView()
-                          .run()
-                      }
-                    >
-                      {h.text || 'Titre sans texte'}
-                    </button>
-                  ))
-                ) : (
-                  <p>
-                    Vos titres apparaîtront ici.
-                    <br />
-                    Utilisez les styles Titre 1, 2 et 3 pour structurer vos idées.
-                  </p>
                 )}
-              </nav>
-            )}
-          </div>
-        ))}
+                <details className="menu">
+                  <summary aria-label={`Options de l’onglet ${tab.title}`}>
+                    <MoreHorizontal size={16} />
+                  </summary>
+                  <div className="menu-popover">
+                    <button
+                      onClick={() => {
+                        setRename(tab);
+                        setTitle(tab.title);
+                      }}
+                    >
+                      Renommer
+                    </button>
+                    <button disabled={tabDepth(tabs, tab.id) >= 2} onClick={() => onAdd(tab.id)}>
+                      Ajouter un sous-onglet
+                    </button>
+                    <button onClick={() => onDuplicate(tab.id)}>Dupliquer</button>
+                    <button
+                      className="danger-text"
+                      disabled={tabs.length === 1}
+                      onClick={() => onDelete(tab.id)}
+                    >
+                      Supprimer l’onglet
+                    </button>
+                  </div>
+                </details>
+              </div>
+              {expanded && (
+                <nav className="tab-headings" aria-label="Titres de l’onglet actif">
+                  {headings.length ? (
+                    headings.map((h) => (
+                      <button
+                        key={h.pos}
+                        style={{ paddingLeft: 8 + (h.level - 1) * 10 }}
+                        onClick={() =>
+                          editor
+                            .chain()
+                            .focus()
+                            .setTextSelection(h.pos + 1)
+                            .scrollIntoView()
+                            .run()
+                        }
+                      >
+                        {h.text || 'Titre sans texte'}
+                      </button>
+                    ))
+                  ) : (
+                    <p>
+                      Vos titres apparaîtront ici.
+                      <br />
+                      Utilisez les styles Titre 1, 2 et 3 pour structurer vos idées.
+                    </p>
+                  )}
+                </nav>
+              )}
+            </div>
+          );
+        })}
       </div>
       {rename && (
         <Modal title="Renommer l’onglet" onClose={() => setRename(null)}>
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
+            onSubmit={(event) => {
+              event.preventDefault();
               onRename(rename.id, title.trim());
               setRename(null);
             }}
@@ -142,7 +197,7 @@ export function DocumentTabs({
                 required
                 maxLength={100}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(event) => setTitle(event.target.value)}
               />
             </label>
             <div className="modal-actions">
