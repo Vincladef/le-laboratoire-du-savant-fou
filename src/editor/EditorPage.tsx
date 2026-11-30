@@ -989,7 +989,7 @@ function DocumentEditor({
                   {(
                     [
                       ['create', 'Créer un trou'],
-                      ['link', 'Lier au dernier trou'],
+                      ['link', 'Lier au trou de référence'],
                       ['edit', 'Modifier le trou'],
                     ] as const
                   ).map(([action, title]) => (
@@ -1248,7 +1248,7 @@ function DocumentEditor({
                 </li>
                 <li>
                   <kbd>{shortcutLabel(shortcuts.create)}</kbd> Créer un trou ;
-                  <kbd>{shortcutLabel(shortcuts.link)}</kbd> lier au dernier trou ;
+                  <kbd>{shortcutLabel(shortcuts.link)}</kbd> lier au trou de référence ;
                   <kbd>{shortcutLabel(shortcuts.edit)}</kbd> modifier le trou
                 </li>
                 <li>

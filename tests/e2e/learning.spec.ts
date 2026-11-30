@@ -503,7 +503,7 @@ test('trous liés : une seule question, révélation simultanée, réglages comm
   await expect(page.locator('.review-context')).toContainText('0 / 1 réponses révélées');
 });
 
-test('clic Lier au dernier trou crée une deuxième annotation sur la sélection', async ({
+test('clic Lier au trou de référence crée une deuxième annotation sur la sélection', async ({
   page,
 }) => {
   test.setTimeout(70000);
@@ -515,7 +515,7 @@ test('clic Lier au dernier trou crée une deuxième annotation sur la sélection
   await page.getByRole('button', { name: 'Créer un texte à trous', exact: true }).click();
   await expect(editor.locator('[data-memory-id]')).toHaveCount(1);
   await selectText(page, '1790');
-  await page.getByRole('button', { name: 'Lier au dernier trou', exact: true }).click();
+  await page.getByRole('button', { name: 'Lier au trou de référence', exact: true }).click();
   await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
   const id = page.url().split('/').pop();
   await saved(page);
@@ -572,8 +572,10 @@ test('lier directement un deuxième trou préexistant au précédent depuis le t
   await page.goto('/document/' + id);
   const editor = page.getByRole('textbox', { name: 'Contenu du document' });
   await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
+  // Linking is explicit, never based on an invisible document-position fallback.
+  await page.getByLabel('Trou de référence', { exact: true }).selectOption(first);
   await selectText(page, '1790');
-  await page.getByRole('button', { name: 'Lier au dernier trou', exact: true }).click();
+  await page.getByRole('button', { name: 'Lier au trou de référence', exact: true }).click();
   await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
   await saved(page);
   const rows = await (await page.request.get('/api/documents/' + id + '/anchors')).json();
@@ -595,7 +597,7 @@ test.describe('liaison tactile', () => {
     await page.getByRole('button', { name: 'Créer un texte à trous', exact: true }).tap();
     await expect(editor.locator('[data-memory-id]')).toHaveCount(1);
     await selectText(page, '1790');
-    await page.getByRole('button', { name: 'Lier la sélection au dernier trou' }).tap();
+    await page.getByRole('button', { name: 'Lier la sélection au trou de référence' }).tap();
     await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
     await saved(page);
     const id = page.url().split('/').pop();
@@ -758,4 +760,31 @@ test('refonte de révision : lecture fluide, groupes visibles, évaluation uniqu
   const panelBox = await inspector.boundingBox();
   expect(panelBox && panelBox.x >= 0 && panelBox.x + panelBox.width <= 390).toBe(true);
   await page.screenshot({ path: info.outputPath('reading-after-mobile.png'), fullPage: true });
+});
+
+test('partage public : le visiteur révise immédiatement sans bouton intermédiaire', async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  await register(page);
+  await page.getByRole('button', { name: 'Nouveau document', exact: true }).click();
+  const editor = page.getByRole('textbox', { name: 'Contenu du document' });
+  await editor.fill('Paris est la capitale de la France.');
+  await selectText(page, 'Paris');
+  await page.getByRole('button', { name: 'Créer un texte à trous', exact: true }).click();
+  await saved(page);
+  await page.getByRole('button', { name: 'Partager', exact: true }).click();
+  await page.getByRole('button', { name: 'Créer le lien public' }).click();
+  const linkField = page.getByRole('textbox', { name: 'Lien public' });
+  await expect(linkField).toHaveValue(new RegExp('/s/[a-f0-9]{64}$'));
+  const link = await linkField.inputValue();
+  await expect(page.getByText('Lien actif')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Aperçu visiteur' })).toBeVisible();
+
+  await page.goto(link);
+  await expect(page.locator('.public-notebook')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Réviser', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lire le document', exact: true })).toHaveCount(0);
+  await expect(page.locator('.review-reveal')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Recommencer la révision' })).toBeVisible();
 });

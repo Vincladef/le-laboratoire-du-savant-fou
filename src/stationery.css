@@ -2234,3 +2234,201 @@ html:has(.editor-shell) {
   padding: 2px;
   margin: 0;
 }
+
+
+/* Onglets repliables et renommage direct. */
+.tab-select {
+  cursor: pointer;
+}
+.tab-select:hover {
+  background: #fff9d8;
+}
+.tab-inline-rename {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  margin: 4px 2px;
+  padding: 6px 7px;
+  border: 1px solid #b2a46c;
+  border-radius: 5px;
+  background: #fffdf6;
+  color: #263e51;
+  font: inherit;
+  font-size: 12px;
+}
+.tab-inline-rename:focus-visible {
+  outline: 2px solid #557a98;
+  outline-offset: 1px;
+}
+
+/* Le trou de référence reste visible avant toute association. */
+.memory-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #4b6373;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.compact-toolbar .memory-reference select {
+  width: min(185px, 30vw);
+  min-width: 100px;
+  max-width: 185px;
+  height: 31px;
+  margin: 0;
+  padding: 5px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+.memory-reference select:focus-visible {
+  outline: 2px solid #527fa0;
+  outline-offset: 1px;
+}
+
+/* Menu de partage : hiérarchie claire et identité papier. */
+.share-panel {
+  width: min(385px, calc(100vw - 32px));
+  padding: 20px;
+  background: #fffdf7;
+  border: 1px solid #d6cbb7;
+  border-radius: 15px;
+  box-shadow: 0 16px 42px #433b291f, 0 2px 6px #433b2910;
+}
+.share-panel-heading,
+.share-panel-title,
+.share-status,
+.share-status-active,
+.share-panel-footer,
+.share-panel-footer a {
+  display: flex;
+  align-items: center;
+}
+.share-panel-heading,
+.share-status,
+.share-panel-footer {
+  justify-content: space-between;
+}
+.share-panel-heading {
+  gap: 12px;
+}
+.share-panel-title {
+  gap: 10px;
+  color: #263e51;
+}
+.share-panel-title strong {
+  font-size: 15px;
+}
+.share-panel-title svg {
+  color: #53738a;
+}
+.share-panel-description {
+  margin: 11px 0 17px;
+  color: #5a6468;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.share-link-field label {
+  margin: 0 0 6px;
+  color: #596d73;
+  font-size: 11px;
+  font-weight: 600;
+}
+.share-panel .share-link-field input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  background: #f7f3e9;
+  border: 1px solid #dcd5c7;
+  border-radius: 8px;
+  padding: 11px 10px;
+  color: #425367;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.share-status {
+  gap: 10px;
+  margin: 11px 0 17px;
+  color: #657079;
+  font-size: 11px;
+}
+.share-status-active {
+  gap: 6px;
+  color: #436d54;
+  font-weight: 600;
+}
+.share-panel .share-copy {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  min-height: 39px;
+}
+.share-panel-footer {
+  gap: 12px;
+  border-top: 1px solid #e8dfd0;
+  margin-top: 15px;
+  padding-top: 13px;
+  font-size: 12px;
+}
+.share-panel-footer a {
+  gap: 6px;
+  color: #395c74;
+  text-decoration: none;
+}
+.share-panel-footer a:hover {
+  text-decoration: underline;
+}
+.share-revoke {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: #965649;
+  font: inherit;
+  cursor: pointer;
+}
+.share-revoke:hover {
+  text-decoration: underline;
+}
+.share-revoke:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.share-panel-loading,
+.share-feedback {
+  margin: 12px 0 0;
+  color: #526a62;
+  font-size: 12px;
+}
+.share-error {
+  color: #9a4037;
+}
+.share-options {
+  padding: 1px 0 13px;
+  color: #475b67;
+}
+.share-options summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+.share-options label {
+  color: #566a72;
+  font-size: 12px;
+}
+.share-options select {
+  background: #fffdf7;
+  border-radius: 7px;
+}
+@media (max-width: 760px) {
+  .compact-toolbar .memory-reference select {
+    width: min(155px, 38vw);
+  }
+  .share-panel {
+    right: 12px;
+    top: 80px;
+    margin-top: 0;
+    padding: 16px;
+  }
+}
