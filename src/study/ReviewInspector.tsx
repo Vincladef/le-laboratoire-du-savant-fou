@@ -40,12 +40,17 @@ export function ReviewInspector({
       aria-label={'Évaluation du passage ' + number}
     >
       <div className="review-inspector-heading">
-        {grouped && (
-          <span className="review-inspector-group">
-            <Link2 aria-hidden size={13} strokeWidth={2.1} />
-            {groupCount} occurrences liées
-          </span>
-        )}
+        <div className="review-inspector-main">
+          {grouped && (
+            <span className="review-inspector-group">
+              <Link2 aria-hidden size={13} strokeWidth={2.1} />
+              {groupCount} occurrences liées
+            </span>
+          )}
+          <p className="review-inspector-answer" title={passage.quote}>
+            {passage.quote}
+          </p>
+        </div>
         <button
           className="review-inspector-close"
           type="button"
@@ -56,9 +61,6 @@ export function ReviewInspector({
           <X size={16} aria-hidden />
         </button>
       </div>
-      <p className="review-inspector-answer" title={passage.quote}>
-        {passage.quote}
-      </p>
       <div
         className="review-inspector-grade"
         role="group"
