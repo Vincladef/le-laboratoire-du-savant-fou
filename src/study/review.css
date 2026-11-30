@@ -592,6 +592,13 @@
   justify-content: space-between;
   gap: 8px;
 }
+.review-inspector-main {
+  flex: 1;
+  min-width: 0;
+}
+.review-inspector-group + .review-inspector-answer {
+  margin-top: 6px;
+}
 .review-inspector-group {
   display: inline-flex;
   align-items: center;
