@@ -194,19 +194,6 @@ export function StudyPage({ user }: Props) {
   }, [activeKey, activePassage?.id]);
 
   const displayNumber = (key: string) => (groups ? [...groups.members.keys()].indexOf(key) + 1 : 1);
-  function navigateQuestion(index: number) {
-    const target = selected[index];
-    if (!target) return;
-    const key = groupKey(target.id);
-    setActiveKey(revealed.has(key) ? key : null);
-    requestAnimationFrame(() => {
-      const all = [...document.querySelectorAll<HTMLElement>('.review-inline-tools')];
-      const mark = all.find((el) => el.dataset.passageId === target.id);
-      const focus = mark?.querySelector<HTMLElement>('.review-reveal') || mark;
-      focus?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      focus?.focus({ preventScroll: true });
-    });
-  }
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -242,16 +229,6 @@ export function StudyPage({ user }: Props) {
             difficulty,
             difficultyRevision: activePassage.difficultyRevision,
           });
-      } else if (
-        e.key.toLowerCase() === 'n' &&
-        activeIndex >= 0 &&
-        activeIndex < selected.length - 1
-      ) {
-        e.preventDefault();
-        navigateQuestion(activeIndex + 1);
-      } else if (e.key.toLowerCase() === 'p' && activeIndex > 0) {
-        e.preventDefault();
-        navigateQuestion(activeIndex - 1);
       }
     };
     window.addEventListener('keydown', handler);
@@ -259,7 +236,6 @@ export function StudyPage({ user }: Props) {
   }, [
     hidden.join(','),
     activeKey,
-    activeIndex,
     activePassage?.difficulty,
     activePassage?.difficultyRevision,
     selectedIds.join(','),
@@ -610,8 +586,6 @@ export function StudyPage({ user }: Props) {
               <ReviewInspector
                 passage={activePassage}
                 number={displayNumber(activeKey!)}
-                position={activeIndex + 1}
-                total={selected.length}
                 groupCount={groups?.members.get(activeKey!)?.length || 1}
                 busy={Boolean(busyId)}
                 onDifficulty={(difficulty) =>
@@ -629,12 +603,6 @@ export function StudyPage({ user }: Props) {
                     priority,
                     revision: activePassage.revision,
                   })
-                }
-                onPrevious={activeIndex > 0 ? () => navigateQuestion(activeIndex - 1) : undefined}
-                onNext={
-                  activeIndex < selected.length - 1
-                    ? () => navigateQuestion(activeIndex + 1)
-                    : undefined
                 }
                 onClose={() => setActiveKey(null)}
               />

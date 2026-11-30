@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
 import { Plus, MoreHorizontal, FileText, ChevronDown, ChevronRight } from 'lucide-react';
 import { Modal } from '../components/Modal';
@@ -8,6 +8,8 @@ export function DocumentTabs({
   editor,
   tabs,
   activeId,
+  expandedId,
+  onToggleExpanded,
   onSelect,
   onAdd,
   onRename,
@@ -17,6 +19,8 @@ export function DocumentTabs({
   editor: Editor;
   tabs: DocumentTab[];
   activeId: string;
+  expandedId: string | null;
+  onToggleExpanded: (id: string | null) => void;
   onSelect: (id: string) => void;
   onAdd: (parentId: string | null) => void;
   onRename: (id: string, title: string) => void;
@@ -25,12 +29,8 @@ export function DocumentTabs({
 }) {
   const [rename, setRename] = useState<DocumentTab | null>(null);
   const [title, setTitle] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(activeId);
   const [inlineRenameId, setInlineRenameId] = useState<string | null>(null);
   const [inlineTitle, setInlineTitle] = useState('');
-
-  // Switching documents opens the selected tab; clicking it again folds its headings.
-  useEffect(() => setExpandedId(activeId), [activeId]);
 
   function finishInlineRename(tab: DocumentTab) {
     const value = inlineTitle.trim();
@@ -100,27 +100,39 @@ export function DocumentTabs({
                     }}
                   />
                 ) : (
-                  <button
-                    className="tab-select"
-                    aria-current={active ? 'page' : undefined}
-                    aria-expanded={active ? expanded : undefined}
-                    title="Double-cliquer pour renommer"
-                    onClick={() => {
-                      if (active) setExpandedId(expanded ? null : tab.id);
-                      else {
-                        setExpandedId(tab.id);
-                        onSelect(tab.id);
-                      }
-                    }}
-                    onDoubleClick={() => {
-                      setInlineTitle(tab.title);
-                      setInlineRenameId(tab.id);
-                    }}
-                  >
-                    {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                    <FileText size={14} />
-                    <span>{tab.title}</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="tab-expand"
+                      aria-label={`${expanded ? 'Replier' : 'Déplier'} les titres de l’onglet ${tab.title}`}
+                      aria-expanded={expanded}
+                      onClick={() => {
+                        onToggleExpanded(expanded ? null : tab.id);
+                        if (!active) onSelect(tab.id);
+                      }}
+                    >
+                      {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </button>
+                    <button
+                      type="button"
+                      className="tab-select"
+                      aria-current={active ? 'page' : undefined}
+                      title="Double-cliquer pour renommer"
+                      onClick={() => {
+                        if (!active) {
+                          onToggleExpanded(null);
+                          onSelect(tab.id);
+                        }
+                      }}
+                      onDoubleClick={() => {
+                        setInlineTitle(tab.title);
+                        setInlineRenameId(tab.id);
+                      }}
+                    >
+                      <FileText size={14} />
+                      <span>{tab.title}</span>
+                    </button>
+                  </>
                 )}
                 <details className="menu">
                   <summary aria-label={`Options de l’onglet ${tab.title}`}>

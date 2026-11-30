@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Link2, X } from 'lucide-react';
+import { Link2, X } from 'lucide-react';
 import {
   difficultyLabels,
   priorityLabels,
@@ -17,26 +17,18 @@ const gradeKeys: Record<string, string> = { hard: '1', medium: '2', easy: '3' };
 export function ReviewInspector({
   passage,
   number,
-  position,
-  total,
   groupCount = 1,
   busy = false,
   onDifficulty,
   onPriority,
-  onPrevious,
-  onNext,
   onClose,
 }: {
   passage: MemoryPassage;
   number: number;
-  position: number;
-  total: number;
   groupCount?: number;
   busy?: boolean;
   onDifficulty: (difficulty: Difficulty) => void;
   onPriority: (priority: Priority) => void;
-  onPrevious?: () => void;
-  onNext?: () => void;
   onClose: () => void;
 }) {
   const grouped = Boolean(passage.groupId && groupCount > 1);
@@ -48,16 +40,16 @@ export function ReviewInspector({
       aria-label={'Évaluation du passage ' + number}
     >
       <div className="review-inspector-heading">
-        <div className="review-inspector-context">
-          <span className="review-inspector-eyebrow">
-            Question {position} sur {total}
-          </span>
+        <div className="review-inspector-main">
           {grouped && (
             <span className="review-inspector-group">
               <Link2 aria-hidden size={13} strokeWidth={2.1} />
-              Groupe {number} <span aria-hidden="true">·</span> {groupCount} occurrences
+              {groupCount} occurrences liées
             </span>
           )}
+          <p className="review-inspector-answer" title={passage.quote}>
+            {passage.quote}
+          </p>
         </div>
         <button
           className="review-inspector-close"
@@ -69,9 +61,6 @@ export function ReviewInspector({
           <X size={16} aria-hidden />
         </button>
       </div>
-      <p className="review-inspector-answer" title={passage.quote}>
-        {passage.quote}
-      </p>
       <div
         className="review-inspector-grade"
         role="group"
@@ -116,27 +105,6 @@ export function ReviewInspector({
             ))}
           </select>
         </label>
-        <div className="review-inspector-navigation">
-          <button
-            type="button"
-            title="Question précédente"
-            aria-label="Question précédente"
-            disabled={!onPrevious}
-            onClick={onPrevious}
-          >
-            <ArrowLeft size={15} aria-hidden />
-          </button>
-          <button
-            type="button"
-            title="Question suivante"
-            aria-label="Question suivante"
-            disabled={!onNext}
-            onClick={onNext}
-          >
-            <ArrowRight size={15} aria-hidden />
-            <span>Suivante</span>
-          </button>
-        </div>
       </div>
     </aside>
   );

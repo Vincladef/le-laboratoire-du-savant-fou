@@ -183,6 +183,10 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Révéler le passage 1', exact: true }).click();
   await expect(page.getByRole('complementary', { name: 'Évaluation du passage 1' })).toBeVisible();
+  const inspector = page.getByRole('complementary', { name: 'Évaluation du passage 1' });
+  await expect(inspector.getByText(/Question \d+ sur \d+/)).toHaveCount(0);
+  await expect(inspector.getByRole('button', { name: 'Question précédente' })).toHaveCount(0);
+  await expect(inspector.getByRole('button', { name: 'Question suivante' })).toHaveCount(0);
   // The document is a reading surface, with no per-hole dropdowns.
   await expect(page.locator('.review-inline-select')).toHaveCount(0);
   await expect(page.locator('.review-inspector-grade button')).toHaveCount(3);
@@ -789,4 +793,10 @@ test('partage public : le visiteur révise immédiatement sans bouton intermédi
   await expect(page.getByRole('button', { name: 'Lire le document', exact: true })).toHaveCount(0);
   await expect(page.locator('.review-reveal')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Recommencer la révision' })).toBeVisible();
+  await page.getByRole('button', { name: 'Révéler le passage 1' }).click();
+  const sharedInspector = page.getByRole('complementary', { name: 'Évaluation du passage 1' });
+  await expect(sharedInspector).toBeVisible();
+  await expect(sharedInspector).not.toContainText('Question 1 sur 1');
+  await expect(sharedInspector.getByRole('button', { name: 'Question suivante' })).toHaveCount(0);
+  await expect(sharedInspector.getByRole('button', { name: 'Question précédente' })).toHaveCount(0);
 });
