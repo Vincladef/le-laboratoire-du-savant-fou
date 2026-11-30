@@ -177,6 +177,7 @@ function DocumentEditor({
       return !mobile;
     }
   });
+  const [expandedTabId, setExpandedTabId] = useState<string | null>(null);
   const outlineToggle = useRef<HTMLButtonElement>(null);
   const workspace = useRef<HTMLElement>(null);
   const [workspaceWidth, setWorkspaceWidth] = useState(0);
@@ -799,6 +800,8 @@ function DocumentEditor({
                   editor={editor}
                   tabs={tabs}
                   activeId={activeId}
+                  expandedId={expandedTabId}
+                  onToggleExpanded={setExpandedTabId}
                   onSelect={switchTab}
                   onAdd={(parent) => add(parent)}
                   onRename={(id, title) => {
