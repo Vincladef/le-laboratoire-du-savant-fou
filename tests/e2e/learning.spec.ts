@@ -573,7 +573,7 @@ test('lier directement un deuxième trou préexistant au précédent depuis le t
   const editor = page.getByRole('textbox', { name: 'Contenu du document' });
   await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
   // Linking is explicit, never based on an invisible document-position fallback.
-  await page.getByLabel('Trou de référence').selectOption(first);
+  await page.getByLabel('Trou de référence', { exact: true }).selectOption(first);
   await selectText(page, '1790');
   await page.getByRole('button', { name: 'Lier au trou de référence', exact: true }).click();
   await expect(editor.locator('[data-memory-id]')).toHaveCount(2);
