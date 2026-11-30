@@ -216,7 +216,7 @@ export function MemoryTools({
                   button.type = 'button';
                   button.className = 'memory-inline-hint';
                   button.contentEditable = 'false';
-                  button.textContent = '?';
+                  // The glyph is CSS-only: it must not enter textContent or copy/paste.
                   button.title = hasHint ? 'Modifier l’indice' : 'Ajouter un indice';
                   button.setAttribute(
                     'aria-label',

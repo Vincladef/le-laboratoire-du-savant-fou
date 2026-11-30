@@ -2005,6 +2005,9 @@ kbd {
   font: 600 11px/1 system-ui, sans-serif;
   cursor: pointer;
 }
+.document-paper .tiptap .memory-inline-hint::before {
+  content: '?';
+}
 .document-paper .tiptap .memory-inline-hint:hover,
 .document-paper .tiptap .memory-inline-hint:focus-visible {
   background: #edf3f2;
