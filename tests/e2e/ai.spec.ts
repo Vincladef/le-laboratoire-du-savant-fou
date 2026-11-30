@@ -321,11 +321,8 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   });
   const guest = await context.newPage();
   await guest.goto(link);
-  await expect(guest.getByRole('document', { name: 'Document de révision' })).toContainText(
-    'La cellule est vivante.',
-  );
+  await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await expect(guest.locator('[contenteditable=true]')).toHaveCount(0);
-  await guest.getByRole('button', { name: 'Réviser', exact: true }).click();
   await guest.getByRole('button', { name: 'Révéler le passage 1' }).click();
   await expect(guest.getByRole('complementary', { name: 'Évaluation du passage 1' })).toBeVisible();
   await gradeReview(guest, 1, 'hard');
@@ -340,7 +337,7 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   await guest.getByRole('button', { name: 'Recommencer la révision' }).click();
   await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await guest.reload();
-  await guest.getByRole('button', { name: 'Réviser', exact: true }).click();
+  await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await guest.getByRole('button', { name: 'Révéler le passage 1' }).click();
   await expect(
     guest.getByRole('button', { name: 'Évaluer difficile le passage 1' }),
@@ -497,7 +494,7 @@ test('confort : zoom stable, retour à l’écriture, partage à jour et évalua
   const share = page.getByRole('complementary', { name: 'Partager le document' });
   await expect(share.getByLabel('Version partagée')).toHaveValue('live');
   await share.getByRole('button', { name: 'Créer le lien public' }).click();
-  await expect(share.getByRole('link', { name: 'Voir comme un visiteur' })).toHaveAttribute(
+  await expect(share.getByRole('link', { name: 'Aperçu visiteur' })).toHaveAttribute(
     'href',
     /\/s\/[a-f0-9]{64}$/,
   );
