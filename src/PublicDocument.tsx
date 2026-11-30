@@ -242,43 +242,9 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
           <ReviewInspector
             passage={activePassage}
             number={[...groups.members.keys()].indexOf(activeKey!) + 1}
-            position={activeIndex + 1}
-            total={selected.length}
             groupCount={groups.members.get(activeKey!)?.length || 1}
             onDifficulty={(difficulty) => updatePersonal(activePassage.id, { difficulty })}
             onPriority={(priority) => updatePersonal(activePassage.id, { priority })}
-            onPrevious={
-              activeIndex > 0
-                ? () => {
-                    const prev = selected[activeIndex - 1];
-                    const key = groupKey(prev.id);
-                    setActiveKey(revealed.includes(key) ? key : null);
-                    requestAnimationFrame(() => {
-                      document
-                        .querySelector<HTMLElement>(
-                          '.review-inline-tools[data-passage-id="' + prev.id + '"] .review-reveal',
-                        )
-                        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                    });
-                  }
-                : undefined
-            }
-            onNext={
-              activeIndex < selected.length - 1
-                ? () => {
-                    const next = selected[activeIndex + 1];
-                    const key = groupKey(next.id);
-                    setActiveKey(revealed.includes(key) ? key : null);
-                    requestAnimationFrame(() => {
-                      document
-                        .querySelector<HTMLElement>(
-                          '.review-inline-tools[data-passage-id="' + next.id + '"] .review-reveal',
-                        )
-                        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                    });
-                  }
-                : undefined
-            }
             onClose={() => setActiveKey(null)}
           />
         )}
