@@ -190,6 +190,8 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   // The document is a reading surface, with no per-hole dropdowns.
   await expect(page.locator('.review-inline-select')).toHaveCount(0);
   await expect(page.locator('.review-inspector-grade button')).toHaveCount(3);
+  await expect(inspector.locator('.review-inspector-priorities button')).toHaveCount(3);
+  await expect(inspector.getByRole('combobox')).toHaveCount(0);
   await expect(page.locator('.review-reveal')).toHaveCount(0);
   await expect(paper.locator('strong')).toHaveText('cellule');
   // Revealing is entirely optional and never writes an evaluation.
@@ -263,10 +265,10 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   await filterReview(page, 'difficulty', 'all');
   await revealIndividually(page);
   await activateReviewQuestion(page, 3);
-  await expect(page.getByLabel('Priorité du passage 3', { exact: true })).toHaveValue('low');
-  await page.getByLabel('Priorité du passage 3', { exact: true }).selectOption('high');
+  await expect(page.getByRole('button', { name: 'Priorité basse du passage 3' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Priorité haute du passage 3' }).click();
   await expect(page.getByRole('status')).toHaveText('Priorité enregistrée.');
-  await expect(page.getByLabel('Priorité du passage 3', { exact: true })).toHaveValue('high');
+  await expect(page.getByRole('button', { name: 'Priorité haute du passage 3' })).toHaveAttribute('aria-pressed', 'true');
   const afterPriority = await (await page.request.get(`/api/documents/${id}`)).json();
   expect(afterPriority.revision).toBe(original.revision + 1);
   expect(
@@ -470,7 +472,7 @@ test('trous liés : une seule question, révélation simultanée, réglages comm
   await expect(
     page.getByRole('button', { name: 'Évaluer difficile le passage 1' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Priorité du passage 1', { exact: true }).selectOption('high');
+  await page.getByRole('button', { name: 'Priorité haute du passage 1' }).click();
   await expect(page.getByRole('status')).toHaveText('Priorité enregistrée.');
   rows = await (await page.request.get('/api/documents/' + id + '/anchors')).json();
   expect(rows.map((p: any) => [p.priority, p.difficulty])).toEqual([
@@ -738,7 +740,7 @@ test('refonte de révision : lecture fluide, groupes visibles, évaluation uniqu
   await expect(
     inspector.getByRole('button', { name: 'Évaluer difficile le passage 2' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await inspector.getByLabel('Priorité du passage 2').selectOption('high');
+  await inspector.getByRole('button', { name: 'Priorité haute du passage 2' }).click();
   await expect(page.getByRole('status')).toHaveText('Priorité enregistrée.');
   const rows = await (await page.request.get('/api/documents/' + id + '/anchors')).json();
   expect(rows.slice(1).map((r: any) => [r.difficulty, r.priority])).toEqual([
