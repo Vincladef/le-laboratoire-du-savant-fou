@@ -254,7 +254,7 @@
   align-items: start;
 }
 .review-workspace.has-inspector {
-  padding-bottom: 188px;
+  padding-bottom: 244px;
 }
 .review-paper {
   position: relative;
@@ -639,7 +639,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.review-inspector-grade {
+.review-inspector-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
@@ -687,33 +687,14 @@
 .review-grade.is-current kbd {
   color: #527787;
 }
-.review-inspector-bottom {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 11px;
+.review-inspector-field + .review-inspector-field {
+  margin-top: 12px;
 }
-.review-inspector-priority {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font:
-    600 11px/1.3 system-ui,
-    sans-serif;
+.review-inspector-field-label {
+  display: block;
+  margin-bottom: 7px;
   color: #546772;
-}
-.review-inspector-priority select {
-  height: 30px;
-  max-width: 125px;
-  padding: 3px 25px 3px 8px;
-  background: #fffdf8;
-  border: 1px solid #dadcd6;
-  border-radius: 6px;
-  color: #455f6b;
-  font:
-    12px/1.2 system-ui,
-    sans-serif;
+  font: 600 11px/1.3 system-ui, sans-serif;
 }
 .review-paper .document-tab-section + .document-tab-section {
   margin-top: 28px;
@@ -786,7 +767,7 @@
     border-radius: 9px;
     box-shadow: 0 7px 26px #26394b14;
   }
-  .review-inspector-grade {
+  .review-inspector-choices {
     gap: 5px;
   }
   .review-grade {
@@ -881,7 +862,7 @@
     height: 27px;
   }
   .review-workspace.has-inspector {
-    padding-bottom: 190px;
+    padding-bottom: 245px;
   }
   .review-inspector {
     width: calc(100vw - 18px);
@@ -905,7 +886,7 @@
   .review-inspector-group {
     font-size: 10px;
   }
-  .review-inspector-bottom {
+  .review-inspector-field + .review-inspector-field {
     margin-top: 9px;
   }
 }
