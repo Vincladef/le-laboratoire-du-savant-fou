@@ -284,7 +284,12 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   await page.getByRole('button', { name: 'Réessayer l’enregistrement' }).click();
   await expect(page.getByRole('status')).toHaveText('Difficulté enregistrée.');
   await page.getByLabel('Afficher l’indice du passage 1', { exact: true }).click();
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), { timeout: 5000 }).toBe(true);  await page.screenshot({ path: info.outputPath('revision-simple-mobile.png'), fullPage: true });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), {
+      timeout: 5000,
+    })
+    .toBe(true);
+  await page.screenshot({ path: info.outputPath('revision-simple-mobile.png'), fullPage: true });
   await navigation(page);
   await page.getByRole('button', { name: 'Déconnexion', exact: true }).click();
   await page.getByLabel('Adresse email').fill(email);
