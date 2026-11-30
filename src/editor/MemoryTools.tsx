@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Brain, Plus, Trash2, X, Sparkles, Link2 } from 'lucide-react';
@@ -189,6 +191,56 @@ export function MemoryTools({
   }
   const callbacks = useRef({ create, createLinked, openPassage });
   callbacks.current = { create, createLinked, openPassage };
+  // Tiny question-mark controls are decorations, not document content. They
+  // never get saved, copied or inserted into the user's editable text.
+  useEffect(() => {
+    const pluginKey = new PluginKey('memory-inline-hints');
+    const plugin = new Plugin({
+      key: pluginKey,
+      props: {
+        decorations(state) {
+          const ends = new Map<string, { to: number; hasHint: boolean }>();
+          state.doc.descendants((node, pos) => {
+            if (!node.isInline) return;
+            const mark = node.marks.find((m) => m.type.name === 'memoryAnchor');
+            const id = mark?.attrs.id as string | undefined;
+            if (id) ends.set(id, { to: pos + node.nodeSize, hasHint: Boolean(mark.attrs.hint) });
+          });
+          return DecorationSet.create(
+            state.doc,
+            [...ends].map(([id, { to, hasHint }]) =>
+              Decoration.widget(
+                to,
+                () => {
+                  const button = document.createElement('button');
+                  button.type = 'button';
+                  button.className = 'memory-inline-hint';
+                  button.contentEditable = 'false';
+                  button.textContent = '?';
+                  button.title = hasHint ? 'Modifier l’indice' : 'Ajouter un indice';
+                  button.setAttribute(
+                    'aria-label',
+                    hasHint ? 'Modifier l’indice de ce trou' : 'Ajouter un indice à ce trou',
+                  );
+                  button.addEventListener('mousedown', (event) => event.preventDefault());
+                  button.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    callbacks.current.openPassage(id);
+                  });
+                  return button;
+                },
+                { key: 'memory-hint-' + id, side: 1, stopEvent: () => true, ignoreSelection: true },
+              ),
+            ),
+          );
+        },
+      },
+    });
+    editor.registerPlugin(plugin);
+    return () => {
+      if (!editor.isDestroyed) editor.unregisterPlugin(pluginKey);
+    };
+  }, [editor]);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const pressed = shortcutFromEvent(e);

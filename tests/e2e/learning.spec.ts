@@ -103,7 +103,8 @@ test('révision unique : contexte, filtres combinés, indice local, difficulté 
   await page.getByRole('button', { name: 'Créer un texte à trous', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(editor).toBeFocused();
-  await editor.locator('[data-memory-id]').first().click();
+  await expect(editor.locator('.memory-inline-hint')).toHaveCount(1);
+  await editor.getByRole('button', { name: 'Ajouter un indice à ce trou' }).click();
   await page
     .getByRole('region', { name: 'Réglages du passage' })
     .getByLabel('Indice facultatif')
@@ -711,6 +712,7 @@ test('refonte de révision : lecture fluide, groupes visibles, évaluation uniqu
   await page.goto('/study/' + id);
   await expect(page.locator('.review-reveal')).toHaveCount(3);
   await expect(page.locator('.review-group-chip')).toHaveCount(2);
+  await expect(page.locator('.review-group-chip')).toHaveText(['↔', '↔']);
   await expect(page.locator('.review-inline-select')).toHaveCount(0);
   await expect(page.getByRole('complementary', { name: /Évaluation du passage/ })).toHaveCount(0);
   await page.setViewportSize({ width: 920, height: 850 });

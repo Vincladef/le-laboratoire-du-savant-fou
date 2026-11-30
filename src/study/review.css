@@ -516,6 +516,12 @@
     13px/1.55 system-ui,
     sans-serif;
 }
+.review-hint-info {
+  display: block;
+  margin-top: 6px;
+  color: #647780;
+  font: 11px/1.35 system-ui, sans-serif;
+}
 .review-hint-panel textarea:focus-visible {
   outline: 2px solid #477795;
   outline-offset: 2px;

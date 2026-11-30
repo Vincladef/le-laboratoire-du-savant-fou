@@ -33,8 +33,9 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
     [activeKey, setActiveKey] = useState<string | null>(null),
     [copyError, setCopyError] = useState('');
   const preferenceKey = `bouche-public-review-${token}-${user?.id || 'guest'}`;
+  // Each visitor can add personal hints without modifying the shared document.
   const [personal, setPersonal] = useState<
-    Record<string, { priority: Priority; difficulty: Difficulty }>
+    Record<string, { priority: Priority; difficulty: Difficulty; hint?: string }>
   >({});
   const [filters, setFilters] = useState<ReviewFilters>({
     priority: ['high', 'medium', 'low'],
@@ -48,7 +49,9 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
           ([, value]: [string, any]) =>
             value &&
             Object.hasOwn(priorityLabels, value.priority) &&
-            Object.hasOwn(difficultyLabels, value.difficulty),
+            Object.hasOwn(difficultyLabels, value.difficulty) &&
+            (value.hint === undefined ||
+              (typeof value.hint === 'string' && value.hint.length <= 1000)),
         ),
       );
       setPersonal(valid as typeof personal);
@@ -60,7 +63,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
   }, [preferenceKey]);
   function updatePersonal(
     id: string,
-    change: Partial<{ priority: Priority; difficulty: Difficulty }>,
+    change: Partial<{ priority: Priority; difficulty: Difficulty; hint: string }>,
   ) {
     const key = groups.keys.get(id) || id;
     const members = groups.members.get(key) || [id];
@@ -140,7 +143,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
         id: a.id,
         quote: a.quote,
         groupId: a.groupId,
-        hint: a.hint || '',
+        hint: personal[a.id]?.hint ?? a.hint ?? '',
         priority: personal[a.id]?.priority || 'medium',
         difficulty: personal[a.id]?.difficulty || 'unrated',
         difficultyRevision: 0,
@@ -236,6 +239,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
             if (revealed.includes(key)) setActiveKey(key);
           }}
           busyId={null}
+          onHint={(id, hint) => updatePersonal(id, { hint })}
           readOnly
         />
         {activePassage && (

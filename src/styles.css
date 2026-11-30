@@ -1989,6 +1989,31 @@ kbd {
 .tiptap .memory-anchor {
   border-bottom: 1px dotted #bba166;
 }
+.document-paper .tiptap .memory-inline-hint {
+  display: inline-flex;
+  vertical-align: 0.1em;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 3px;
+  padding: 0;
+  border: 1px solid #dedcd3;
+  border-radius: 50%;
+  background: #f8f6f0;
+  color: #77868e;
+  font: 600 11px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.document-paper .tiptap .memory-inline-hint:hover,
+.document-paper .tiptap .memory-inline-hint:focus-visible {
+  background: #edf3f2;
+  border-color: #bacdcb;
+  color: #315a75;
+}
+@media print {
+  .memory-inline-hint { display: none !important; }
+}
 .tiptap .tiptap-mathematics-render {
   padding: 0 3px;
   cursor: pointer;

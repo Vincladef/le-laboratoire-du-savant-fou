@@ -151,13 +151,13 @@ function maskExtension(
                       if (grouped) {
                         const chip = document.createElement('span');
                         chip.className = 'review-group-chip';
-                        chip.title = `Groupe ${number} · ${groupMembers.get(passage.groupId!)} occurrences liées`;
+                        chip.title = `${groupMembers.get(passage.groupId!)} occurrences liées`;
                         chip.setAttribute('aria-label', chip.title);
-                        chip.textContent = `↔${number}`;
+                        chip.textContent = '↔';
                         root.append(chip);
                       }
-                      if (passage.hint || (!readOnly && setHint)) {
-                        const canEdit = !readOnly && Boolean(setHint);
+                      if (passage.hint || setHint) {
+                        const canEdit = Boolean(setHint);
                         const { details, summary } = popup('?', 'review-hint');
                         summary.setAttribute(
                           'aria-label',
@@ -194,6 +194,12 @@ function maskExtension(
                           textarea.disabled = value.busyId !== null;
                           label.append(textarea);
                           form.append(label);
+                          if (readOnly) {
+                            const info = document.createElement('span');
+                            info.className = 'review-hint-info';
+                            info.textContent = 'Indice personnel, conservé dans ce navigateur.';
+                            form.append(info);
+                          }
                           const actions = document.createElement('span');
                           actions.className = 'review-hint-actions';
                           const save = document.createElement('button');

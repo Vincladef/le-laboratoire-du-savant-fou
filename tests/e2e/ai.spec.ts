@@ -322,6 +322,11 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   const guest = await context.newPage();
   await guest.goto(link);
   await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
+  await expect(guest.getByLabel('Ajouter un indice au passage 1')).toBeVisible();
+  await guest.getByLabel('Ajouter un indice au passage 1').click();
+  await guest.getByLabel('Indice du passage 1').fill('Indice personnel du lecteur');
+  await guest.locator('.review-hint[open]').getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(guest.locator('.review-hint')).toHaveCount(1);
   await expect(guest.locator('[contenteditable=true]')).toHaveCount(0);
   await guest.getByRole('button', { name: 'Révéler le passage 1' }).click();
   await expect(guest.getByRole('complementary', { name: 'Évaluation du passage 1' })).toBeVisible();
@@ -337,6 +342,10 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   await guest.getByRole('button', { name: 'Recommencer la révision' }).click();
   await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await guest.reload();
+  await expect(guest.getByLabel('Afficher l’indice du passage 1')).toBeVisible();
+  await guest.getByLabel('Afficher l’indice du passage 1').click();
+  await expect(guest.locator('.review-hint[open] [role=note]')).toHaveText('Indice personnel du lecteur');
+  await guest.keyboard.press('Escape');
   await expect(guest.getByRole('button', { name: 'Révéler le passage 1' })).toBeVisible();
   await guest.getByRole('button', { name: 'Révéler le passage 1' }).click();
   await expect(
@@ -353,7 +362,7 @@ test('partage : lecture anonyme, révision, copie après connexion ou inscriptio
   await expect(guest.locator('.review-rating-bar')).toHaveCount(0);
   const ownerId = page.url().split('/').pop();
   const ownerAnchors = await (await page.request.get(`/api/documents/${ownerId}/anchors`)).json();
-  expect(ownerAnchors[0]).toMatchObject({ difficulty: 'unrated', priority: 'medium' });
+  expect(ownerAnchors[0]).toMatchObject({ difficulty: 'unrated', priority: 'medium', hint: '' });
 
   await guest.getByRole('link', { name: 'Créer un compte et obtenir ma copie' }).click();
   await guest.getByLabel('Adresse email').fill(email);
