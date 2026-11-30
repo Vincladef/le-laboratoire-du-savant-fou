@@ -29,7 +29,6 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
   const { token = '' } = useParams();
   const navigate = useNavigate();
   const [tab, setTab] = useState(0),
-    [review, setReview] = useState(false),
     [revealed, setRevealed] = useState<string[]>([]),
     [activeKey, setActiveKey] = useState<string | null>(null),
     [copyError, setCopyError] = useState('');
@@ -189,20 +188,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
           </button>
         ))}
       </nav>
-      <button
-        className="button"
-        aria-pressed={review}
-        onClick={() => {
-          setReview(!review);
-          setRevealed([]);
-          setActiveKey(null);
-        }}
-      >
-        {review ? 'Lire le document' : 'Réviser'}
-      </button>
-      {review && (
-        <>
-          <div className="review-toolbar">
+      <div className="review-toolbar">
             <ReviewFilter
               title="Priorité"
               labels={priorityLabels}
@@ -226,9 +212,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
             >
               <RotateCcw size={18} />
             </button>
-          </div>
-        </>
-      )}
+      </div>
       <div
         className={
           'review-workspace review-public-workspace' + (activePassage ? ' has-inspector' : '')
@@ -238,10 +222,10 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
           key={active.id + JSON.stringify(content)}
           document={{ ...data, content } as DocumentRecord}
           passages={passages}
-          selected={review ? selectedIds : []}
-          hidden={review ? hiddenIds : []}
+          selected={selectedIds}
+          hidden={hiddenIds}
           activeKey={activeKey}
-          showGroups={review}
+          showGroups
           onReveal={(id) => {
             const key = groupKey(id);
             setRevealed((r) => [...new Set([...r, key])]);
@@ -254,7 +238,7 @@ export function PublicDocument({ user, copy = false }: { user?: { id: string }; 
           busyId={null}
           readOnly
         />
-        {review && activePassage && (
+        {activePassage && (
           <ReviewInspector
             passage={activePassage}
             number={[...groups.members.keys()].indexOf(activeKey!) + 1}
