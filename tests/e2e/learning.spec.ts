@@ -777,7 +777,19 @@ test('partage public : le visiteur révise immédiatement sans bouton intermédi
   await page.getByRole('button', { name: 'Partager', exact: true }).click();
   await page.getByRole('button', { name: 'Créer le lien public' }).click();
   const linkField = page.getByRole('textbox', { name: 'Lien public' });
-  await expect(linkField).toHaveValue(/\\/s\\/[a-f0-9]{64}$/);
+  await expect(linkField).toHaveValue(new RegExp('/s/[a-f0-9]{64}
+  const link = await linkField.inputValue();
+  await expect(page.getByText('Lien actif')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Aperçu visiteur' })).toBeVisible();
+
+  await page.goto(link);
+  await expect(page.locator('.public-notebook')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Réviser', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lire le document', exact: true })).toHaveCount(0);
+  await expect(page.locator('.review-reveal')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Recommencer la révision' })).toBeVisible();
+});
+));
   const link = await linkField.inputValue();
   await expect(page.getByText('Lien actif')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Aperçu visiteur' })).toBeVisible();
